@@ -35,33 +35,152 @@
       }
     </script>
     <style>
-      /* Custom scrollbar for topic selection */
-      .custom-scrollbar::-webkit-scrollbar {
-        width: 6px;
-      }
-      .custom-scrollbar::-webkit-scrollbar-track {
-        background: rgba(30, 41, 59, 0.5);
-      }
-      .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: rgba(99, 102, 241, 0.5);
-        border-radius: 10px;
-      }
-      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: rgba(99, 102, 241, 0.8);
-      }
+      .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: rgba(30, 41, 59, 0.5); }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.5); border-radius: 10px; }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.8); }
+      .hidden { display: none !important; }
+      .radio-checked { background-color: rgba(120, 53, 15, 0.2); border-color: rgba(245, 158, 11, 0.5); color: #fef3c7; }
     </style>
-  <script type="importmap">
+    <script type="importmap">
 {
   "imports": {
-    "react": "https://aistudiocdn.com/react@^19.2.1",
-    "react/": "https://aistudiocdn.com/react@^19.2.1/",
     "@google/genai": "https://aistudiocdn.com/@google/genai@^1.31.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/"
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1"
   }
 }
 </script>
-</head>
-  <body class="bg-slate-950 text-slate-100">
-    <div id="root"></div>
+  </head>
+  <body class="bg-slate-950 text-slate-100 font-sans selection:bg-amber-500/30 min-h-screen relative overflow-x-hidden">
+    
+    <!-- Background -->
+    <div class="fixed inset-0 w-full h-full bg-slate-950 overflow-hidden -z-10">
+      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-900/40 via-slate-950 to-slate-950"></div>
+      <div class="absolute top-0 left-0 right-0 bottom-0 opacity-30 animate-pulse">
+        <div class="absolute top-1/4 left-1/4 w-1 h-1 bg-white rounded-full shadow-[0_0_10px_white]"></div>
+        <div class="absolute top-1/3 left-2/3 w-1.5 h-1.5 bg-amber-200 rounded-full shadow-[0_0_15px_amber]"></div>
+        <div class="absolute top-3/4 left-1/3 w-1 h-1 bg-white rounded-full"></div>
+        <div class="absolute top-1/5 right-1/5 w-1 h-1 bg-white rounded-full"></div>
+      </div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-indigo-800/20 rounded-full pointer-events-none"></div>
+    </div>
+
+    <main class="container mx-auto px-4 py-8 relative z-10 max-w-2xl">
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <div class="inline-block p-4 rounded-full bg-slate-900/50 backdrop-blur-sm border border-indigo-500/30 mb-4 shadow-[0_0_20px_rgba(99,102,241,0.2)]">
+          <span class="text-5xl">☯️</span>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-serif font-bold bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 bg-clip-text text-transparent drop-shadow-lg mb-2">
+          靈機神算
+        </h1>
+        <p class="text-indigo-200/80 tracking-widest text-sm md:text-base font-serif">
+          DIVINE FORTUNE TELLING
+        </p>
+      </header>
+
+      <!-- View: Form -->
+      <section id="form-view" class="animate-fade-in bg-slate-900/60 backdrop-blur-md border border-indigo-500/30 rounded-2xl p-8 shadow-2xl">
+        <h2 class="text-3xl font-serif text-center mb-8 bg-gradient-to-r from-amber-200 to-amber-500 bg-clip-text text-transparent">輸入命盤資料</h2>
+        <form id="fortune-form" class="space-y-6 text-slate-200">
+          <div>
+            <label class="block text-sm font-medium text-indigo-300 mb-2">姓名 / Name</label>
+            <input type="text" id="input-name" required class="w-full px-4 py-3 bg-slate-800/50 border border-indigo-500/30 rounded-lg focus:ring-2 focus:ring-amber-500/50 outline-none transition-all placeholder-slate-600" placeholder="請輸入您的姓名">
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-indigo-300 mb-2">性別 / Gender</label>
+            <div class="grid grid-cols-3 gap-3" id="gender-container">
+              <!-- JS will populate -->
+            </div>
+            <input type="hidden" id="input-gender" value="男">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-indigo-300 mb-2">出生日期 / Date</label>
+              <input type="date" id="input-date" required class="w-full px-4 py-3 bg-slate-800/50 border border-indigo-500/30 rounded-lg focus:ring-2 focus:ring-amber-500/50 outline-none transition-all">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-indigo-300 mb-2">出生時間 / Time</label>
+              <input type="time" id="input-time" class="w-full px-4 py-3 bg-slate-800/50 border border-indigo-500/30 rounded-lg focus:ring-2 focus:ring-amber-500/50 outline-none transition-all text-slate-200">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-indigo-300 mb-2">所求之事 / Topic</label>
+            <div class="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto custom-scrollbar" id="topic-container">
+              <!-- JS will populate -->
+            </div>
+            <input type="hidden" id="input-topic" value="整體運勢">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-indigo-300 mb-2">心中疑惑 / Question (選填)</label>
+            <textarea id="input-question" rows="3" class="w-full px-4 py-3 bg-slate-800/50 border border-indigo-500/30 rounded-lg focus:ring-2 focus:ring-amber-500/50 outline-none transition-all placeholder-slate-600 resize-none" placeholder="例如：最近適合換工作嗎？"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-4 mt-6 bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-white font-bold text-lg rounded-xl shadow-lg transform transition-all hover:scale-[1.02] active:scale-[0.98]">開始算命</button>
+        </form>
+      </section>
+
+      <!-- View: Loading -->
+      <section id="loading-view" class="hidden flex flex-col items-center justify-center min-h-[400px] animate-fade-in">
+        <div class="relative w-24 h-24 mb-6">
+          <div class="absolute inset-0 border-4 border-slate-700 rounded-full"></div>
+          <div class="absolute inset-0 border-4 border-t-amber-500 rounded-full animate-spin"></div>
+          <div class="absolute inset-4 bg-slate-800 rounded-full shadow-inner flex items-center justify-center">
+             <span class="text-2xl animate-pulse">🔮</span>
+          </div>
+        </div>
+        <h3 id="loading-text" class="text-2xl font-serif text-amber-100 animate-pulse">觀星象...</h3>
+        <p class="text-slate-400 mt-2 text-sm">AI 正在連結宇宙能量...</p>
+      </section>
+
+      <!-- View: Result -->
+      <section id="result-view" class="hidden space-y-6 animate-fade-in-up">
+        <!-- Score -->
+        <div class="relative bg-gradient-to-br from-slate-900 to-indigo-950 border border-amber-500/30 rounded-2xl p-8 text-center shadow-2xl overflow-hidden">
+          <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-50"></div>
+          <h2 id="result-luck" class="text-4xl font-serif font-bold text-amber-400 mb-2 drop-shadow-md"></h2>
+          <div class="flex justify-center items-end gap-1 mb-6">
+            <span id="result-score" class="text-6xl font-bold text-white"></span>
+            <span class="text-xl text-slate-400 mb-2">/ 100 分</span>
+          </div>
+          <div id="result-poem" class="bg-slate-800/40 p-6 rounded-xl border border-indigo-500/20 italic text-lg text-slate-200 font-serif leading-relaxed whitespace-pre-wrap"></div>
+        </div>
+
+        <!-- Elements -->
+        <div id="result-elements" class="grid grid-cols-2 md:grid-cols-3 gap-4"></div>
+
+        <!-- Analysis -->
+        <div class="bg-slate-900/80 backdrop-blur-sm border border-slate-700 rounded-2xl p-6 md:p-8">
+          <h3 class="text-xl font-bold text-indigo-300 mb-4 flex items-center gap-2"><span class="w-1 h-6 bg-indigo-500 rounded-full"></span>命盤解析</h3>
+          <div id="result-analysis" class="text-slate-300 leading-relaxed whitespace-pre-wrap text-justify"></div>
+        </div>
+
+        <!-- Advice -->
+        <div class="bg-gradient-to-r from-emerald-950/50 to-slate-900 border border-emerald-500/20 rounded-2xl p-6 md:p-8">
+          <h3 class="text-xl font-bold text-emerald-400 mb-4 flex items-center gap-2"><span class="w-1 h-6 bg-emerald-500 rounded-full"></span>大師建議</h3>
+          <div id="result-advice" class="text-slate-300 leading-relaxed whitespace-pre-wrap text-justify"></div>
+        </div>
+
+        <div class="flex justify-center pt-8 pb-12">
+          <button id="btn-reset" class="px-8 py-3 rounded-full border border-slate-600 text-slate-400 hover:text-white hover:border-amber-500 hover:bg-slate-800 transition-all flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" /></svg>
+            重新算命
+          </button>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="text-center mt-16 text-slate-500 text-xs">
+        <p>© 靈機神算 | Powered by Google Gemini AI</p>
+      </footer>
+    </main>
+
+    <!-- Entry Point -->
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>
