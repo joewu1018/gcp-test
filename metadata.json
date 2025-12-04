@@ -1,0 +1,5 @@
+{
+  "name": "靈機神算 (Divine Fortune)",
+  "description": "An AI-powered fortune telling application using traditional Chinese astrology and Gemini reasoning to provide personalized insights on life, career, and love.",
+  "requestFramePermissions": []
+}
